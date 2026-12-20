@@ -102,7 +102,67 @@ class LruCache: public CachePolicy{
         return false;
     }
 
+SimulationResult simulate(CachePolicy& cache, int capacity,const vector<int>& trace, bool verbose = true) {
+    SimulationResult res;
+    res.policyName = cache.name();
+    res.capacity = capacity;
+    res.totalAccess = static_cast<int>(trace.size());
+
+    if (verbose) {
+        std::cout << "\n=== Trace (" << cache.name() << ", capacity=" << capacity << ") ===\n";
+    }
+
+    for (size_t i = 0; i < trace.size(); ++i) {
+        int page = trace[i];
+        bool isHit = cache.access(page);
+        if (isHit) {
+            ++res.hit;
+        } else {
+            ++res.miss;
+        }
+
+        if (verbose) {
+            cout << "Step " << setw(2) << (i + 1)
+                      << " | Access " << setw(3) << page
+                      << " | " << (isHit ? "HIT " : "MISS")
+                      << " | Cache: [";
+            auto items = cache.contents();
+            for (size_t j = 0; j < items.size(); ++j) {
+                if (j > 0) cout << ", ";
+                cout << items[j];
+            }
+            cout << "]\n";
+        }
+    }
+
+    return res;
+}
+
+
     vector<int> contents() const override {
         return vector<int>(recency_.begin(), recency_.end());
     }
 };
+
+void printComparisonTable(const vector<SimulationResult>& results) {
+    cout << "\n================ Comparison Summary ================\n";
+    cout << left << setw(10) << "Policy"
+              << right << setw(10) << "Capacity"
+              << setw(10) << "Accesses"
+              << setw(8) << "Hits"
+              << setw(9) << "Misses"
+              << setw(12) << "Hit Rate"
+              << setw(12) << "Miss Rate\n";
+    cout << string(71, '-') << "\n";
+
+    cout << fixed << setprecision(2);
+    for (const auto& r : results) {
+        cout << left << setw(10) << r.policyName
+                  << right << setw(10) << r.capacity
+                  << setw(10) << r.totalAccess
+                  << setw(8) << r.hit
+                  << setw(9) << r.miss
+                  << setw(11) << r.hitRate() << "%"
+                  << setw(11) << r.missRate() << "%\n";
+    }
+}
