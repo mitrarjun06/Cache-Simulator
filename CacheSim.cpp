@@ -68,3 +68,41 @@ class FifoCache: public CachePolicy{
         return vector<int>(order_.begin(),order_.end());
     }
 };
+
+class LruCache: public CachePolicy{
+    private:
+    int capacity_;
+    list<int> recency_;
+    unordered_map<int, list<int>::iterator> map_;
+
+    public:
+    explicit LruCache(int capacity) : capacity_(capacity) {}
+
+    string name() const override { 
+        return "LRU"; 
+    }
+
+    bool access(int page) override {
+        if (capacity_ <= 0) return false;
+
+        auto it = map_.find(page);
+        if (it != map_.end()) {
+            recency_.splice(recency_.begin(), recency_, it->second);
+            return true;
+        }
+
+        if (static_cast<int>(recency_.size()) == capacity_) {
+            int lruPage = recency_.back();
+            recency_.pop_back();
+            map_.erase(lruPage);
+        }
+
+        recency_.push_front(page);
+        map_[page] = recency_.begin();
+        return false;
+    }
+
+    vector<int> contents() const override {
+        return vector<int>(recency_.begin(), recency_.end());
+    }
+};
