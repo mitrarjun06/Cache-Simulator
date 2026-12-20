@@ -166,3 +166,30 @@ void printComparisonTable(const vector<SimulationResult>& results) {
                   << setw(11) << r.missRate() << "%\n";
     }
 }
+
+int main() {
+    int capacity = 3;
+    vector<int> trace = {1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5};
+
+    vector<std::unique_ptr<CachePolicy>> policies;
+    policies.push_back(make_unique<FifoCache>(capacity));
+    policies.push_back(make_unique<LruCache>(capacity));
+
+    vector<SimulationResult> results;
+    for (auto& policy : policies) {
+        results.push_back(simulate(*policy, capacity, trace,true));
+    }
+
+    printComparisonTable(results);
+
+    const SimulationResult* best = &results.front();
+    for (const auto& r : results) {
+        if (r.hitRate() > best->hitRate()) {
+            best = &r;
+        }
+    }
+    cout << "\nBest policy on this trace: " << best->policyName
+              << " (" << best->hitRate() << "% hit rate)\n";
+
+    return 0;
+}
