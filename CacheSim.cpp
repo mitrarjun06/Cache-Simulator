@@ -23,3 +23,11 @@ struct SimulationResult{
         return totalAccess == 0 ? 0.0 : (100.0 * miss) / totalAccess;
     }
 };
+
+class CachePolicy{
+    public:
+    virtual ~CachePolicy() = default;
+    virtual string name() const = 0;
+    virtual bool access(int page) = 0;
+    virtual vector<int> contents() const = 0;
+};
